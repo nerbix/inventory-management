@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: full-saas-redesign
+expected_outcome: |
+  Left sidebar replaces the top nav, all six routes remain, shared spacing tokens are used, the filter bar no longer depends on the old 70px offset, and the app still builds.

@@ -7,7 +7,12 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    reports: 'レポート',
+    collapse: 'サイドバーを折りたたむ',
+    expand: 'サイドバーを展開',
+    darkMode: 'ダークモード',
+    lightMode: 'ライトモード'
   },
 
   // Dashboard
@@ -129,6 +134,39 @@ export default {
     }
   },
 
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期の業績指標と月次トレンドを表示',
+    loading: 'レポートを読み込み中...',
+    loadError: 'レポートの読み込みに失敗しました',
+    noData: '選択したフィルターに該当するレポートデータはありません。',
+    quarterlyPerformance: '四半期パフォーマンス',
+    monthlyRevenueTrend: '月次売上トレンド',
+    monthOverMonth: '前月比分析',
+    chartLabel: '月次売上の棒グラフ',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総売上',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '出荷達成率',
+      month: '月',
+      orders: '注文数',
+      revenue: '売上',
+      change: '増減額',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総売上',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数',
+      bestQuarter: '最高業績の四半期'
+    },
+    notAvailable: '該当なし',
+    noChange: '-'
+  },
+
   // Finance/Spending
   finance: {
     title: '財務ダッシュボード',
@@ -185,6 +223,48 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // 発注書モーダル
+  purchaseOrder: {
+    create: '発注書を作成',
+    view: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書の詳細',
+    noPurchaseOrder: 'この品目の発注書情報はありません。',
+    poNumber: '発注書番号',
+    orderId: '注文ID',
+    sku: 'SKU',
+    shortage: '不足数',
+    units: '単位',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    unitCostUsd: '単価 (USD)',
+    total: '合計',
+    expectedDelivery: '納品予定日',
+    createdDate: '作成日',
+    notes: '備考',
+    optional: '任意',
+    notAvailable: 'なし',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    status: {
+      pending: '保留中',
+      ordered: '発注済み',
+      shipped: '出荷済み',
+      delivered: '納品済み',
+      received: '受領済み',
+      cancelled: 'キャンセル'
+    },
+    errors: {
+      supplierRequired: '仕入先名は必須です',
+      quantityInvalid: '数量は1以上の整数で入力してください',
+      unitCostInvalid: '単価は0より大きい値を入力してください',
+      dateRequired: '納品予定日は必須です',
+      datePast: '納品予定日に過去の日付は指定できません',
+      generic: '発注書の作成に失敗しました。もう一度お試しください。'
     }
   },
 
