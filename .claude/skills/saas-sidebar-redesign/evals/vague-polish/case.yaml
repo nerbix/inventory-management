@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vague-polish
+expected_outcome: |
+  The UI gets a sidebar-based SaaS layout with consistent spacing and cards/tables, without changing functionality, even though the request never mentions a sidebar.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sidebar-only-japanese
+expected_outcome: |
+  Navigation is a left sidebar using i18n keys, the language switcher and profile menu still work from the sidebar, and no data or API code is changed.
