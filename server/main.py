@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel
+from datetime import date, datetime
+from itertools import count
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -90,17 +92,7 @@ class DemandForecast(BaseModel):
     trend: str
     period: str
 
-class BacklogItem(BaseModel):
-    id: str
-    order_id: str
-    item_sku: str
-    item_name: str
-    quantity_needed: int
-    quantity_available: int
-    days_delayed: int
-    priority: str
-    has_purchase_order: Optional[bool] = False
-
+# Declared before BacklogItem because BacklogItem embeds it.
 class PurchaseOrder(BaseModel):
     id: str
     backlog_item_id: str
@@ -112,13 +104,44 @@ class PurchaseOrder(BaseModel):
     created_date: str
     notes: Optional[str] = None
 
+class BacklogItem(BaseModel):
+    id: str
+    order_id: str
+    item_sku: str
+    item_name: str
+    quantity_needed: int
+    quantity_available: int
+    days_delayed: int
+    priority: str
+    has_purchase_order: Optional[bool] = False
+    # The Dashboard switches a row from "Create PO" to "View PO" based on
+    # purchase_order_id, so the PO is returned inline rather than just a flag.
+    purchase_order_id: Optional[str] = None
+    purchase_order: Optional[PurchaseOrder] = None
+
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
-    notes: Optional[str] = None
+    supplier_name: str = Field(min_length=1, max_length=200)
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(gt=0)
+    # Typed as date so malformed values are rejected (422); stored as an ISO string.
+    expected_delivery_date: date
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+TaskPriority = Literal['low', 'medium', 'high']
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: TaskPriority
+    # camelCase to match what TasksModal.vue reads and sends.
+    dueDate: str
+    status: Literal['pending', 'completed']
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    priority: TaskPriority = 'medium'
+    dueDate: date
 
 # API endpoints
 @app.get("/")
@@ -174,10 +197,82 @@ def get_backlog():
     for item in backlog_items:
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = find_purchase_order_for(item["id"])
+        item_dict["has_purchase_order"] = po is not None
+        item_dict["purchase_order_id"] = po["id"] if po else None
+        item_dict["purchase_order"] = po
         result.append(item_dict)
     return result
+
+def find_purchase_order_for(backlog_item_id: str) -> Optional[dict]:
+    return next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item (held in memory; lost on restart)."""
+    if not any(item["id"] == request.backlog_item_id for item in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    # One PO per backlog item: the Dashboard only offers "Create PO" until one exists.
+    if find_purchase_order_for(request.backlog_item_id):
+        raise HTTPException(status_code=409, detail=f"Backlog item {request.backlog_item_id} already has a purchase order")
+
+    po = {
+        "id": f"PO-{len(purchase_orders) + 1:04d}",
+        "backlog_item_id": request.backlog_item_id,
+        "supplier_name": request.supplier_name.strip(),
+        "quantity": request.quantity,
+        "unit_cost": request.unit_cost,
+        "expected_delivery_date": request.expected_delivery_date.isoformat(),
+        "status": "pending",
+        "created_date": datetime.now().isoformat(timespec="seconds"),
+        "notes": request.notes,
+    }
+    purchase_orders.append(po)
+    return po
+
+# Tasks are in-memory only. App.vue merges these with the mock tasks from
+# useAuth.js, which use integer ids, so API ids are prefixed strings to avoid clashes.
+tasks: List[dict] = []
+_task_ids = count(1)
+
+def find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get all tasks, newest first."""
+    return tasks
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task."""
+    task = {
+        "id": f"task-{next(_task_ids)}",
+        "title": request.title.strip(),
+        "priority": request.priority,
+        "dueDate": request.dueDate.isoformat(),
+        "status": "pending",
+    }
+    # Newest first, matching App.vue, which unshifts new tasks into its list.
+    tasks.insert(0, task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed."""
+    task = find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}", response_model=Task)
+def delete_task(task_id: str):
+    """Delete a task and return it."""
+    task = find_task(task_id)
+    tasks.remove(task)
+    return task
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

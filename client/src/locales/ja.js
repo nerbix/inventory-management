@@ -193,6 +193,48 @@ export default {
     }
   },
 
+  // 発注書モーダル
+  purchaseOrder: {
+    create: '発注書を作成',
+    view: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書の詳細',
+    noPurchaseOrder: 'この品目の発注書情報はありません。',
+    poNumber: '発注書番号',
+    orderId: '注文ID',
+    sku: 'SKU',
+    shortage: '不足数',
+    units: '単位',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    unitCostUsd: '単価 (USD)',
+    total: '合計',
+    expectedDelivery: '納品予定日',
+    createdDate: '作成日',
+    notes: '備考',
+    optional: '任意',
+    notAvailable: 'なし',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    status: {
+      pending: '保留中',
+      ordered: '発注済み',
+      shipped: '出荷済み',
+      delivered: '納品済み',
+      received: '受領済み',
+      cancelled: 'キャンセル'
+    },
+    errors: {
+      supplierRequired: '仕入先名は必須です',
+      quantityInvalid: '数量は1以上の整数で入力してください',
+      unitCostInvalid: '単価は0より大きい値を入力してください',
+      dateRequired: '納品予定日は必須です',
+      datePast: '納品予定日に過去の日付は指定できません',
+      generic: '発注書の作成に失敗しました。もう一度お試しください。'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',

@@ -193,6 +193,48 @@ export default {
     }
   },
 
+  // Purchase Order Modal
+  purchaseOrder: {
+    create: 'Create PO',
+    view: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    noPurchaseOrder: 'No purchase order details available for this item.',
+    poNumber: 'PO Number',
+    orderId: 'Order ID',
+    sku: 'SKU',
+    shortage: 'Shortage',
+    units: 'units',
+    supplier: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    unitCostUsd: 'Unit Cost (USD)',
+    total: 'Total',
+    expectedDelivery: 'Expected Delivery Date',
+    createdDate: 'Created',
+    notes: 'Notes',
+    optional: 'optional',
+    notAvailable: 'N/A',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    status: {
+      pending: 'Pending',
+      ordered: 'Ordered',
+      shipped: 'Shipped',
+      delivered: 'Delivered',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    },
+    errors: {
+      supplierRequired: 'Supplier name is required',
+      quantityInvalid: 'Quantity must be a whole number greater than 0',
+      unitCostInvalid: 'Unit cost must be greater than 0',
+      dateRequired: 'Expected delivery date is required',
+      datePast: 'Expected delivery date cannot be in the past',
+      generic: 'Failed to create purchase order. Please try again.'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
